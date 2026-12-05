@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>IoT Home Automation | Dashboard</title>
+
+    <link rel="stylesheet" href="../css/graph.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <script src="../js/graph.js" defer></script>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <a href="graph.html" class="brand">
+        <span class="brand-icon"><i class="fa-solid fa-house-signal"></i></span>
+        <span>Smart<span class="brand-highlight">Home</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="graph.html" class="nav-link active">
+          <i class="fa-solid fa-chart-line"></i>
+          Dashboard
+        </a>
+        <a href="detail.html" class="nav-link">
+          <i class="fa-solid fa-table-list"></i>
+          Chi tiết dữ liệu
+        </a>
+      </div>
+
+      <div class="nav-label">
+        <span class="live-dot"></span>
+        IoT System
+      </div>
+    </nav>
+
+    <main class="page-container">
+      <section class="welcome-section">
+        <div>
+          <p class="eyebrow">INTERNET OF THINGS</p>
+          <h1>Home Automation Dashboard</h1>
+          <p class="subtitle">
+            Theo dõi trạng thái và dữ liệu cảm biến trong thời gian thực.
+          </p>
+        </div>
+
+        <div class="connection-card">
+          <span class="connection-indicator"></span>
+          <p id="connectionStatus" class="status disconnected">
+            Connecting to backend...
+          </p>
+        </div>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <h2><i class="fa-solid fa-gauge-high"></i> Tổng quan cảm biến</h2>
+          <p>Các thông số môi trường được hệ thống ghi nhận.</p>
+        </div>
+        <span class="section-tag">
+          <i class="fa-solid fa-satellite-dish"></i>
+          Live Monitoring
+        </span>
+      </section>
+
+      <section class="sensor-grid">
+        <article class="sensor-card temperature-card">
+          <div class="sensor-card-header">
+            <div class="sensor-icon">
+              <i class="fa-solid fa-temperature-half"></i>
+            </div>
+
+            <label class="switch" title="Hiển thị biểu đồ nhiệt độ">
+              <input
+                id="temp_check"
+                type="checkbox"
+                class="sensor-checkbox"
+                data-sensor="temperature"
+                checked
+              />
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <p class="sensor-label">Nhiệt độ</p>
+          <div class="sensor-value">
+            <h3 id="temp_raw">--</h3>
+            <span>°C</span>
+          </div>
+          <div class="sensor-card-footer">
+            <span><i class="fa-solid fa-wave-square"></i> Temperature</span>
+            <span class="sensor-status">Sensor 01</span>
+          </div>
+        </article>
+
+        <article class="sensor-card pressure-card">
+          <div class="sensor-card-header">
+            <div class="sensor-icon">
+              <i class="fa-solid fa-gauge"></i>
+            </div>
+
+            <label class="switch" title="Hiển thị biểu đồ áp suất">
+              <input
+                id="pres_check"
+                type="checkbox"
+                class="sensor-checkbox"
+                data-sensor="pressure"
+                checked
+              />
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <p class="sensor-label">Áp suất</p>
+          <div class="sensor-value">
+            <h3 id="pres_raw">--</h3>
+            <span>hPa</span>
+          </div>
+          <div class="sensor-card-footer">
+            <span><i class="fa-solid fa-wave-square"></i> Pressure</span>
+            <span class="sensor-status">Sensor 02</span>
+          </div>
+        </article>
+
+        <article class="sensor-card air-card">
+          <div class="sensor-card-header">
+            <div class="sensor-icon">
+              <i class="fa-solid fa-wind"></i>
+            </div>
+
+            <label class="switch" title="Hiển thị biểu đồ chất lượng không khí">
+              <input
+                id="air_check"
+                type="checkbox"
+                class="sensor-checkbox"
+                data-sensor="air"
+                checked
+              />
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <p class="sensor-label">Chất lượng không khí</p>
+          <div class="sensor-value">
+            <h3 id="air_raw">--</h3>
+            <span>Index</span>
+          </div>
+          <div class="sensor-card-footer">
+            <span><i class="fa-solid fa-wave-square"></i> Air Quality</span>
+            <span class="sensor-status">Sensor 03</span>
+          </div>
+        </article>
+
+        <article class="sensor-card light-card">
+          <div class="sensor-card-header">
+            <div class="sensor-icon">
+              <i class="fa-solid fa-sun"></i>
+            </div>
+
+            <label class="switch" title="Hiển thị biểu đồ cường độ ánh sáng">
+              <input
+                id="light_check"
+                type="checkbox"
+                class="sensor-checkbox"
+                data-sensor="light"
+                checked
+              />
+              <span class="slider round"></span>
+            </label>
+          </div>
+
+          <p class="sensor-label">Cường độ ánh sáng</p>
+          <div class="sensor-value">
+            <h3 id="light_raw">--</h3>
+            <span>Lux</span>
+          </div>
+          <div class="sensor-card-footer">
+            <span><i class="fa-solid fa-wave-square"></i> Light Intensity</span>
+            <span class="sensor-status">Sensor 04</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="section-heading graph-heading">
+        <div>
+          <h2><i class="fa-solid fa-chart-area"></i> Phân tích dữ liệu</h2>
+          <p>Biểu đồ lịch sử và sự thay đổi của các cảm biến.</p>
+        </div>
+
+        <a href="detail.html" class="outline-button">
+          Xem dữ liệu chi tiết
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </section>
+
+      <section class="graph-grid">
+        <article class="graph-panel">
+          <div class="graph-panel-header">
+            <div class="graph-title-icon temperature-icon">
+              <i class="fa-solid fa-temperature-half"></i>
+            </div>
+            <div>
+              <h3>Nhiệt độ</h3>
+              <p>Temperature over time</p>
+            </div>
+          </div>
+          <div id="tempGraph" class="graph"></div>
+        </article>
+
+        <article class="graph-panel">
+          <div class="graph-panel-header">
+            <div class="graph-title-icon pressure-icon">
+              <i class="fa-solid fa-gauge"></i>
+            </div>
+            <div>
+              <h3>Áp suất</h3>
+              <p>Pressure over time</p>
+            </div>
+          </div>
+          <div id="pressureGraph" class="graph"></div>
+        </article>
+
+        <article class="graph-panel">
+          <div class="graph-panel-header">
+            <div class="graph-title-icon air-icon">
+              <i class="fa-solid fa-wind"></i>
+            </div>
+            <div>
+              <h3>Chất lượng không khí</h3>
+              <p>Air quality over time</p>
+            </div>
+          </div>
+          <div id="airQualityGraph" class="graph"></div>
+        </article>
+
+        <article class="graph-panel">
+          <div class="graph-panel-header">
+            <div class="graph-title-icon light-icon">
+              <i class="fa-solid fa-sun"></i>
+            </div>
+            <div>
+              <h3>Cường độ ánh sáng</h3>
+              <p>Light intensity over time</p>
+            </div>
+          </div>
+          <div id="lightGraph" class="graph"></div>
+        </article>
+      </section>
+
+      <section class="graph-panel gauge-panel">
+        <div class="graph-panel-header">
+          <div class="graph-title-icon gauge-icon">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <div>
+            <h3>Tổng quan thông số</h3>
+            <p>Sensor readings overview</p>
+          </div>
+        </div>
+        <div id="gaugeGraph" class="gauge-graph"></div>
+      </section>
+
+      <section class="info-banner">
+        <div class="info-icon">
+          <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div>
+          <h3>Thông tin hệ thống</h3>
+          <p>
+            Dữ liệu lịch sử được tải từ cơ sở dữ liệu. Dữ liệu mới được tiếp
+            nhận thông qua MQTT và Socket.IO.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <i class="fa-solid fa-house-signal"></i>
+        SmartHome IoT
+      </div>
+      <p>Home Automation Project · Real-time Sensor Monitoring</p>
+      <a href="detail.html"
+        >Chi tiết dữ liệu <i class="fa-solid fa-arrow-right"></i
+      ></a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>IoT Home Automation | Chi tiết dữ liệu</title>
+
+    <link rel="stylesheet" href="../css/detail.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <script src="../js/detail.js" defer></script>
+  </head>
+
+  <body>
+    <nav class="navbar">
+      <a href="graph.html" class="brand">
+        <span class="brand-icon"><i class="fa-solid fa-house-signal"></i></span>
+        <span>Smart<span class="brand-highlight">Home</span></span>
+      </a>
+
+      <div class="nav-links">
+        <a href="graph.html" class="nav-link">
+          <i class="fa-solid fa-chart-line"></i>
+          Dashboard
+        </a>
+        <a href="detail.html" class="nav-link active">
+          <i class="fa-solid fa-table-list"></i>
+          Chi tiết dữ liệu
+        </a>
+      </div>
+
+      <div class="nav-label">
+        <span class="live-dot"></span>
+        IoT System
+      </div>
+    </nav>
+
+    <main class="page-container">
+      <section class="welcome-section">
+        <div>
+          <p class="eyebrow">SENSOR DATA MANAGEMENT</p>
+          <h1>Lịch sử dữ liệu cảm biến</h1>
+          <p class="subtitle">
+            Tra cứu, lọc và theo dõi dữ liệu được ghi nhận từ hệ thống IoT.
+          </p>
+        </div>
+
+        <div class="connection-card">
+          <span class="connection-indicator"></span>
+          <p id="connectionStatus" class="status disconnected">
+            Connecting to backend...
+          </p>
+        </div>
+      </section>
+
+      <section class="filter-panel">
+        <div class="panel-heading">
+          <div class="heading-icon">
+            <i class="fa-solid fa-filter"></i>
+          </div>
+          <div>
+            <h2>Bộ lọc dữ liệu</h2>
+            <p>Chọn khoảng thời gian và đơn vị để tra cứu.</p>
+          </div>
+        </div>
+
+        <div class="filter-content">
+          <div class="filter-group">
+            <label for="search">Khoảng thời gian</label>
+            <div class="search-input-wrapper">
+              <i class="fa-regular fa-calendar"></i>
+              <input
+                id="search"
+                type="text"
+                placeholder="Ví dụ: 2026-10-24, 2026-10-25"
+                autocomplete="off"
+              />
+            </div>
+            <small
+              >Nhập thời gian bắt đầu và kết thúc theo định dạng mà hệ thống hỗ
+              trợ.</small
+            >
+          </div>
+
+          <div class="filter-group">
+            <label for="timeDropdown">Đơn vị thời gian</label>
+
+            <div class="time-select-wrapper">
+              <i class="fa-regular fa-clock"></i>
+              <select
+                id="timeDropdown"
+                aria-label="Chọn đơn vị thời gian"
+                onchange="
+                  document
+                    .querySelectorAll('input[name=option]')
+                    .forEach((r) => (r.checked = r.value === this.value));
+                  document.getElementById('selectedOption').textContent =
+                    this.options[this.selectedIndex].text;
+                "
+              >
+                <option value="">Chọn đơn vị</option>
+                <option value="minute">Minutes</option>
+                <option value="hour">Hours</option>
+                <option value="day">Days</option>
+                <option value="year">Years</option>
+              </select>
+            </div>
+
+            <div class="radio-options" aria-label="Đơn vị thời gian">
+              <label class="radio-option">
+                <input type="radio" name="option" value="minute" />
+                <span>Phút</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="option" value="hour" />
+                <span>Giờ</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="option" value="day" />
+                <span>Ngày</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="option" value="year" />
+                <span>Năm</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" id="searchButton" class="primary-button">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Tìm kiếm
+          </button>
+
+          <button type="button" id="showAllButton" class="secondary-button">
+            <i class="fa-solid fa-list"></i>
+            Hiển thị tất cả
+          </button>
+
+          <a href="graph.html" class="back-button">
+            <i class="fa-solid fa-arrow-left"></i>
+            Quay lại Dashboard
+          </a>
+        </div>
+      </section>
+
+      <section class="data-section">
+        <div class="data-heading">
+          <div>
+            <p class="eyebrow">DATABASE RECORDS</p>
+            <h2><i class="fa-solid fa-database"></i> Sensor Data Record</h2>
+            <p class="data-description">
+              Đơn vị thời gian đã chọn:
+              <strong id="selectedOption">None</strong>
+            </p>
+          </div>
+
+          <div class="record-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            Sensor Records
+          </div>
+        </div>
+
+        <div
+          class="result-status"
+          id="resultStatus"
+          role="status"
+          aria-live="polite"
+        >
+          <i class="fa-solid fa-circle-info"></i>
+          Loading sensor data...
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><i class="fa-regular fa-clock"></i> Thời gian</th>
+                <th>
+                  <i class="fa-solid fa-temperature-half"></i> Nhiệt độ (°C)
+                </th>
+                <th><i class="fa-solid fa-gauge"></i> Áp suất (hPa)</th>
+                <th><i class="fa-solid fa-wind"></i> Chất lượng không khí</th>
+                <th><i class="fa-solid fa-sun"></i> Cường độ ánh sáng (Lux)</th>
+              </tr>
+            </thead>
+
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="5" class="empty-cell">
+                  <i class="fa-solid fa-spinner fa-spin"></i>
+                  Đang tải dữ liệu...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span
+            ><i class="fa-solid fa-circle-check"></i> Dữ liệu từ hệ thống
+            IoT</span
+          >
+          <a href="graph.html">
+            Xem biểu đồ <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </section>
+
+      <section class="info-banner">
+        <div class="info-icon">
+          <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div>
+          <h3>Thông tin dữ liệu</h3>
+          <p>
+            Các bản ghi được cung cấp bởi backend. Kết quả tìm kiếm phụ thuộc
+            vào dữ liệu có trong cơ sở dữ liệu.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <i class="fa-solid fa-house-signal"></i>
+        SmartHome IoT
+      </div>
+      <p>Home Automation Project · Sensor Data Records</p>
+      <a href="graph.html">Dashboard <i class="fa-solid fa-arrow-right"></i></a>
+    </footer>
+
+    <script>
+      // Đồng bộ lựa chọn đơn vị giữa select và radio.
+      document
+        .querySelectorAll('input[name="option"]')
+        .forEach(function (radio) {
+          radio.addEventListener("change", function () {
+            const dropdown = document.getElementById("timeDropdown");
+            const selectedOption = document.getElementById("selectedOption");
+
+            dropdown.value = this.value;
+            selectedOption.textContent = this.parentElement.textContent.trim();
+          });
+        });
+    </script>
+  </body>
+</html>
